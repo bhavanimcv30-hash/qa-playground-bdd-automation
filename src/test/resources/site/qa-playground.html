@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA Playground — Automation Test Bench</title>
+<style>
+  :root{
+    --ink:#1b1f23;
+    --paper:#f6f5f1;
+    --panel:#ffffff;
+    --line:#dcd9d0;
+    --accent:#0a5c4a;
+    --accent-soft:#e4f1ec;
+    --warn:#a5410f;
+    --mono: "SF Mono", "Consolas", "Liberation Mono", monospace;
+    --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.5;
+  }
+  header{
+    background:var(--ink);
+    color:#fff;
+    padding:28px 32px 22px;
+  }
+  header h1{
+    margin:0 0 4px;
+    font-size:1.5rem;
+    letter-spacing:.2px;
+  }
+  header p{
+    margin:0;
+    color:#c9cdd1;
+    font-size:.92rem;
+  }
+  nav.toc{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    padding:14px 32px;
+    background:#fff;
+    border-bottom:1px solid var(--line);
+    position:sticky;
+    top:0;
+    z-index:50;
+  }
+  nav.toc a{
+    font-size:.78rem;
+    color:var(--ink);
+    text-decoration:none;
+    border:1px solid var(--line);
+    border-radius:20px;
+    padding:5px 12px;
+    background:var(--paper);
+  }
+  nav.toc a:hover{ border-color:var(--accent); color:var(--accent); }
+  main{
+    max-width:980px;
+    margin:0 auto;
+    padding:28px 32px 80px;
+    display:flex;
+    flex-direction:column;
+    gap:22px;
+  }
+  section.card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 24px;
+  }
+  section.card h2{
+    margin:0 0 4px;
+    font-size:1.05rem;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  section.card h2 .tag{
+    font-family:var(--mono);
+    font-size:.68rem;
+    color:#fff;
+    background:var(--accent);
+    border-radius:5px;
+    padding:2px 7px;
+    font-weight:600;
+  }
+  section.card .desc{
+    margin:0 0 16px;
+    font-size:.82rem;
+    color:#5b6168;
+  }
+  .row{ display:flex; flex-wrap:wrap; gap:16px; }
+  .field{ display:flex; flex-direction:column; gap:5px; min-width:200px; flex:1; }
+  label{ font-size:.78rem; font-weight:600; color:#3a3f44; }
+  label .id{ font-family:var(--mono); font-weight:400; color:#9a9fa6; }
+  input[type=text], input[type=password], input[type=email], input[type=number],
+  input[type=tel], input[type=url], input[type=search], input[type=date],
+  input[type=time], input[type=datetime-local], input[type=month], input[type=week],
+  input[type=file], select, textarea{
+    font-family:var(--sans);
+    font-size:.9rem;
+    padding:8px 10px;
+    border:1px solid #c7cbd1;
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+  }
+  input:focus, select:focus, textarea:focus, button:focus{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  textarea{ resize:vertical; min-height:70px; }
+  button{
+    font-family:var(--sans);
+    font-size:.85rem;
+    font-weight:600;
+    padding:9px 16px;
+    border-radius:6px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:#fff;
+    cursor:pointer;
+  }
+  button.secondary{ background:#fff; color:var(--ink); }
+  button.ghost{ background:transparent; border-color:var(--line); color:#5b6168; }
+  button:disabled{ opacity:.45; cursor:not-allowed; }
+  .chip-row{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .check-item, .radio-item{ display:flex; align-items:center; gap:6px; font-size:.85rem; }
+  table{ width:100%; border-collapse:collapse; font-size:.85rem; }
+  table th, table td{ border:1px solid var(--line); padding:7px 10px; text-align:left; }
+  table th{ background:var(--accent-soft); }
+  iframe{ width:100%; border:1px solid var(--line); border-radius:6px; }
+  #action-log{
+    font-family:var(--mono);
+    font-size:.78rem;
+    background:#111418;
+    color:#9be6c4;
+    border-radius:8px;
+    padding:12px 14px;
+    max-height:160px;
+    overflow-y:auto;
+    white-space:pre-wrap;
+  }
+  #dropzone{
+    border:2px dashed #b6bbc2;
+    border-radius:8px;
+    padding:24px;
+    text-align:center;
+    font-size:.85rem;
+    color:#5b6168;
+  }
+  #dropzone.over{ background:var(--accent-soft); border-color:var(--accent); }
+  #draggable{
+    width:120px; padding:14px; text-align:center;
+    background:var(--accent); color:#fff; border-radius:6px;
+    cursor:grab; font-size:.85rem; margin-bottom:14px;
+  }
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(20,22,25,.55);
+    display:none; align-items:center; justify-content:center; z-index:200;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal-box{
+    background:#fff; border-radius:10px; padding:24px 26px;
+    max-width:360px; width:90%;
+  }
+  .tabs-nav{ display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:14px; }
+  .tab-btn{
+    background:none; border:none; color:#5b6168; font-weight:600;
+    padding:8px 14px; border-bottom:2px solid transparent; border-radius:0;
+  }
+  .tab-btn.active{ color:var(--accent); border-bottom-color:var(--accent); }
+  .tab-panel{ display:none; font-size:.88rem; }
+  .tab-panel.active{ display:block; }
+  #tooltip-wrap{ position:relative; display:inline-block; }
+  #tooltip-text{
+    visibility:hidden; opacity:0; position:absolute; bottom:120%; left:0;
+    background:var(--ink); color:#fff; padding:6px 10px; border-radius:5px;
+    font-size:.75rem; white-space:nowrap; transition:opacity .15s;
+  }
+  #tooltip-wrap:hover #tooltip-text{ visibility:visible; opacity:1; }
+  .suggestions{
+    border:1px solid var(--line); border-radius:6px; background:#fff;
+    margin-top:4px; max-height:140px; overflow:auto; display:none;
+  }
+  .suggestions.show{ display:block; }
+  .suggestion-item{ padding:7px 10px; font-size:.85rem; cursor:pointer; }
+  .suggestion-item:hover{ background:var(--accent-soft); }
+  #toast{
+    position:fixed; bottom:20px; right:20px; background:var(--ink); color:#fff;
+    padding:10px 16px; border-radius:8px; font-size:.85rem; opacity:0;
+    transform:translateY(8px); transition:.2s; z-index:300;
+  }
+  #toast.show{ opacity:1; transform:translateY(0); }
+  pre#form-output{
+    background:#111418; color:#cfe8de; font-family:var(--mono); font-size:.78rem;
+    padding:12px 14px; border-radius:8px; overflow:auto; max-height:220px;
+  }
+  .note{ font-size:.76rem; color:#9a9fa6; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>QA Playground</h1>
+  <p>A single self-contained page with one of every common UI element — built for writing and running Selenium / Playwright / Cypress automation scripts. Every control has a stable <code>id</code>, <code>name</code>, and <code>data-testid</code>.</p>
+</header>
+
+<nav class="toc">
+  <a href="#sec-text">Text inputs</a>
+  <a href="#sec-dropdown">Dropdowns</a>
+  <a href="#sec-checks">Checkboxes &amp; radios</a>
+  <a href="#sec-date">Date &amp; time</a>
+  <a href="#sec-file">File upload</a>
+  <a href="#sec-dialogs">JS dialogs</a>
+  <a href="#sec-iframe">Iframes</a>
+  <a href="#sec-table">Table</a>
+  <a href="#sec-dynamic">Dynamic / waits</a>
+  <a href="#sec-modal">Modal</a>
+  <a href="#sec-tabs">Tabs</a>
+  <a href="#sec-dragdrop">Drag &amp; drop</a>
+  <a href="#sec-misc">Slider, tooltip, hidden</a>
+  <a href="#sec-autocomplete">Autocomplete</a>
+  <a href="#sec-shadow">Shadow DOM</a>
+  <a href="#sec-links">Links / new tab</a>
+  <a href="#sec-submit">Submit &amp; output</a>
+</nav>
+
+<main>
+
+  <section class="card" id="sec-text">
+    <h2>Text &amp; input fields <span class="tag">text</span></h2>
+    <p class="desc">Standard typed inputs for send_keys / fill / clear style tests.</p>
+    <div class="row">
+      <div class="field">
+        <label for="input-username">Username <span class="id">#input-username</span></label>
+        <input type="text" id="input-username" name="username" data-testid="input-username" placeholder="jane.doe">
+      </div>
+      <div class="field">
+        <label for="input-password">Password <span class="id">#input-password</span></label>
+        <input type="password" id="input-password" name="password" data-testid="input-password" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label for="input-email">Email <span class="id">#input-email</span></label>
+        <input type="email" id="input-email" name="email" data-testid="input-email" placeholder="jane@example.com">
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <div class="field">
+        <label for="input-number">Number <span class="id">#input-number</span></label>
+        <input type="number" id="input-number" name="quantity" data-testid="input-number" min="0" max="100" value="5">
+      </div>
+      <div class="field">
+        <label for="input-tel">Phone <span class="id">#input-tel</span></label>
+        <input type="tel" id="input-tel" name="phone" data-testid="input-tel" placeholder="+1 555 0100">
+      </div>
+      <div class="field">
+        <label for="input-url">URL <span class="id">#input-url</span></label>
+        <input type="url" id="input-url" name="website" data-testid="input-url" placeholder="https://example.com">
+      </div>
+      <div class="field">
+        <label for="input-search">Search <span class="id">#input-search</span></label>
+        <input type="search" id="input-search" name="search" data-testid="input-search" placeholder="Search…">
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px;">
+      <div class="field" style="flex:2;">
+        <label for="input-textarea">Multi-line textarea <span class="id">#input-textarea</span></label>
+        <textarea id="input-textarea" name="bio" data-testid="input-textarea" placeholder="Tell us something…"></textarea>
+      </div>
+      <div class="field">
+        <label for="input-readonly">Readonly field <span class="id">#input-readonly</span></label>
+        <input type="text" id="input-readonly" name="readonly_field" data-testid="input-readonly" value="Can't edit me" readonly>
+      </div>
+      <div class="field">
+        <label for="input-disabled">Disabled field <span class="id">#input-disabled</span></label>
+        <input type="text" id="input-disabled" name="disabled_field" data-testid="input-disabled" value="Locked" disabled>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-dropdown">
+    <h2>Dropdowns <span class="tag">select</span></h2>
+    <p class="desc">Native single-select, native multi-select, and a custom (non-native) dropdown — three different automation patterns.</p>
+    <div class="row">
+      <div class="field">
+        <label for="select-country">Country (single) <span class="id">#select-country</span></label>
+        <select id="select-country" name="country" data-testid="select-country">
+          <option value="">-- choose --</option>
+          <option value="in">India</option>
+          <option value="us">United States</option>
+          <option value="gb">United Kingdom</option>
+          <option value="de">Germany</option>
+          <option value="jp">Japan</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="select-fruits">Fruits (multi-select) <span class="id">#select-fruits</span></label>
+        <select id="select-fruits" name="fruits" data-testid="select-fruits" multiple size="4">
+          <option value="apple">Apple</option>
+          <option value="banana">Banana</option>
+          <option value="mango">Mango</option>
+          <option value="grape">Grape</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="custom-dropdown-label">Custom dropdown (div-based) <span class="id">#custom-dropdown</span></label>
+        <div id="custom-dropdown" data-testid="custom-dropdown" style="position:relative;">
+          <button type="button" id="custom-dropdown-toggle" class="secondary" style="width:100%; text-align:left;" onclick="toggleCustomDropdown()">Select a plan ▾</button>
+          <div id="custom-dropdown-menu" class="suggestions" style="position:absolute; width:100%; z-index:10;">
+            <div class="suggestion-item" data-value="free" onclick="pickCustom('Free')">Free</div>
+            <div class="suggestion-item" data-value="pro" onclick="pickCustom('Pro')">Pro</div>
+            <div class="suggestion-item" data-value="enterprise" onclick="pickCustom('Enterprise')">Enterprise</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-checks">
+    <h2>Checkboxes &amp; radio buttons <span class="tag">toggle</span></h2>
+    <div class="row">
+      <div class="field">
+        <label>Checkboxes</label>
+        <div class="chip-row">
+          <span class="check-item"><input type="checkbox" id="checkbox-agree" name="agree" data-testid="checkbox-agree"><label for="checkbox-agree">I agree to terms</label></span>
+          <span class="check-item"><input type="checkbox" id="checkbox-newsletter" name="newsletter" data-testid="checkbox-newsletter" checked><label for="checkbox-newsletter">Subscribe (pre-checked)</label></span>
+          <span class="check-item"><input type="checkbox" id="checkbox-disabled" name="disabled_box" data-testid="checkbox-disabled" disabled><label for="checkbox-disabled">Disabled</label></span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Radio group <span class="id">name="gender"</span></label>
+        <div class="chip-row">
+          <span class="radio-item"><input type="radio" id="radio-male" name="gender" value="male" data-testid="radio-male"><label for="radio-male">Male</label></span>
+          <span class="radio-item"><input type="radio" id="radio-female" name="gender" value="female" data-testid="radio-female"><label for="radio-female">Female</label></span>
+          <span class="radio-item"><input type="radio" id="radio-other" name="gender" value="other" data-testid="radio-other"><label for="radio-other">Other</label></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-date">
+    <h2>Date &amp; time pickers <span class="tag">calendar</span></h2>
+    <div class="row">
+      <div class="field">
+        <label for="date-dob">Date <span class="id">#date-dob</span></label>
+        <input type="date" id="date-dob" name="dob" data-testid="date-dob">
+      </div>
+      <div class="field">
+        <label for="date-time">Time <span class="id">#date-time</span></label>
+        <input type="time" id="date-time" name="time" data-testid="date-time">
+      </div>
+      <div class="field">
+        <label for="date-datetime">Date + time <span class="id">#date-datetime</span></label>
+        <input type="datetime-local" id="date-datetime" name="appointment" data-testid="date-datetime">
+      </div>
+      <div class="field">
+        <label for="date-month">Month <span class="id">#date-month</span></label>
+        <input type="month" id="date-month" name="month" data-testid="date-month">
+      </div>
+      <div class="field">
+        <label for="date-week">Week <span class="id">#date-week</span></label>
+        <input type="week" id="date-week" name="week" data-testid="date-week">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-file">
+    <h2>File upload <span class="tag">file</span></h2>
+    <div class="field">
+      <label for="file-upload">Upload a file <span class="id">#file-upload</span></label>
+      <input type="file" id="file-upload" name="file" data-testid="file-upload" onchange="logAction('file-upload changed: ' + (this.files[0] ? this.files[0].name : 'none'))">
+    </div>
+  </section>
+
+  <section class="card" id="sec-dialogs">
+    <h2>JS dialogs <span class="tag">alert / confirm / prompt</span></h2>
+    <p class="desc">Triggers native browser dialogs — useful for testing Selenium's <code>switchTo().alert()</code> / Playwright's <code>page.on('dialog')</code>.</p>
+    <div class="chip-row">
+      <button id="btn-alert" data-testid="btn-alert" onclick="alert('This is a native alert.'); logAction('alert shown')">Trigger alert</button>
+      <button id="btn-confirm" class="secondary" data-testid="btn-confirm" onclick="document.getElementById('dialog-result').textContent = 'confirm() → ' + confirm('Proceed with action?'); logAction('confirm shown')">Trigger confirm</button>
+      <button id="btn-prompt" class="secondary" data-testid="btn-prompt" onclick="document.getElementById('dialog-result').textContent = 'prompt() → ' + prompt('Type something:', 'default value'); logAction('prompt shown')">Trigger prompt</button>
+      <span id="dialog-result" class="note"></span>
+    </div>
+  </section>
+
+  <section class="card" id="sec-iframe">
+    <h2>Iframes <span class="tag">frame switching</span></h2>
+    <p class="desc">A standalone iframe and a parent/child nested iframe pair, for practicing <code>switchTo().frame()</code> / <code>frame_locator()</code>.</p>
+    <div class="field">
+      <label for="frame-single">Standalone iframe <span class="id">#frame-single</span></label>
+      <iframe id="frame-single" name="frame-single" data-testid="frame-single" height="120" srcdoc="<body style='font-family:sans-serif;padding:14px;'><p>I'm inside an iframe.</p><button id='inside-frame-btn' onclick=&quot;document.getElementById('inside-frame-result').textContent='clicked inside frame'&quot;>Click me (inside frame)</button><p id='inside-frame-result' style='font-size:13px;color:#0a5c4a;'></p></body>"></iframe>
+    </div>
+    <div class="field" style="margin-top:14px;">
+      <label for="frame-parent">Parent iframe containing a nested iframe <span class="id">#frame-parent</span></label>
+      <iframe id="frame-parent" name="frame-parent" data-testid="frame-parent" height="150" srcdoc="<body style='font-family:sans-serif;padding:10px;'><p>Parent frame</p><iframe id='frame-nested' name='frame-nested' height='70' style='width:100%;border:1px solid #ccc;' srcdoc=&quot;&lt;body style='font-family:sans-serif;padding:8px;font-size:13px;'&gt;&lt;p&gt;Nested frame&lt;/p&gt;&lt;button id='nested-frame-btn'&gt;Nested button&lt;/button&gt;&lt;/body&gt;&quot;&gt;&lt;/iframe&gt;</body>"></iframe>
+    </div>
+  </section>
+
+  <section class="card" id="sec-table">
+    <h2>Data table <span class="tag">rows / cells</span></h2>
+    <table id="data-table" data-testid="data-table">
+      <thead>
+        <tr><th>ID</th><th>Name</th><th>Role</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr id="row-1" data-testid="row-1"><td>1</td><td>Asha Rao</td><td>QA Engineer</td><td><button class="ghost row-delete-btn" data-row="row-1" onclick="deleteRow('row-1')">Delete</button></td></tr>
+        <tr id="row-2" data-testid="row-2"><td>2</td><td>Liam Chen</td><td>Developer</td><td><button class="ghost row-delete-btn" data-row="row-2" onclick="deleteRow('row-2')">Delete</button></td></tr>
+        <tr id="row-3" data-testid="row-3"><td>3</td><td>Maya Singh</td><td>Product Manager</td><td><button class="ghost row-delete-btn" data-row="row-3" onclick="deleteRow('row-3')">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card" id="sec-dynamic">
+    <h2>Dynamic content &amp; waits <span class="tag">explicit waits</span></h2>
+    <p class="desc">Elements that appear, change, or vanish after a delay — for practicing explicit waits instead of hard sleeps.</p>
+    <div class="row">
+      <div class="field">
+        <label>Load after delay</label>
+        <button id="btn-load-delayed" data-testid="btn-load-delayed" onclick="loadDelayed()">Load element (2s delay)</button>
+        <div id="delayed-spinner" class="note" style="display:none;">Loading…</div>
+        <div id="delayed-element" data-testid="delayed-element" style="display:none; margin-top:8px; padding:8px; background:var(--accent-soft); border-radius:6px;">✅ I appeared after 2 seconds.</div>
+      </div>
+      <div class="field">
+        <label>Disappearing element</label>
+        <button id="btn-vanish" data-testid="btn-vanish" onclick="vanishElement()">Hide the box below</button>
+        <div id="vanishing-element" data-testid="vanishing-element" style="margin-top:8px; padding:8px; background:var(--accent-soft); border-radius:6px;">I will disappear when clicked.</div>
+      </div>
+      <div class="field">
+        <label>Live counter <span class="id">#counter-value</span></label>
+        <button id="btn-increment" data-testid="btn-increment" onclick="incrementCounter()">Increment</button>
+        <div id="counter-value" data-testid="counter-value" style="font-family:var(--mono); font-size:1.1rem; margin-top:6px;">0</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-modal">
+    <h2>Modal dialog <span class="tag">overlay</span></h2>
+    <button id="btn-open-modal" data-testid="btn-open-modal" onclick="document.getElementById('my-modal').classList.add('open'); logAction('modal opened')">Open modal</button>
+    <div class="modal-overlay" id="my-modal" data-testid="my-modal">
+      <div class="modal-box">
+        <h3 style="margin-top:0;">Confirm action</h3>
+        <p style="font-size:.88rem;">This is a real DOM modal (not a native dialog) for testing visibility waits and overlay clicks.</p>
+        <div class="chip-row">
+          <button id="btn-modal-confirm" data-testid="btn-modal-confirm" onclick="document.getElementById('my-modal').classList.remove('open'); logAction('modal confirmed')">Confirm</button>
+          <button id="btn-modal-close" class="ghost" data-testid="btn-modal-close" onclick="document.getElementById('my-modal').classList.remove('open'); logAction('modal closed')">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-tabs">
+    <h2>Tabs <span class="tag">aria / panels</span></h2>
+    <div class="tabs-nav" id="tabs-nav" role="tablist">
+      <button class="tab-btn active" id="tab-btn-1" data-testid="tab-btn-1" data-tab="tab-panel-1" onclick="selectTab('tab-panel-1')">Profile</button>
+      <button class="tab-btn" id="tab-btn-2" data-testid="tab-btn-2" data-tab="tab-panel-2" onclick="selectTab('tab-panel-2')">Settings</button>
+      <button class="tab-btn" id="tab-btn-3" data-testid="tab-btn-3" data-tab="tab-panel-3" onclick="selectTab('tab-panel-3')">Billing</button>
+    </div>
+    <div class="tab-panel active" id="tab-panel-1" data-testid="tab-panel-1">Profile panel content.</div>
+    <div class="tab-panel" id="tab-panel-2" data-testid="tab-panel-2">Settings panel content.</div>
+    <div class="tab-panel" id="tab-panel-3" data-testid="tab-panel-3">Billing panel content.</div>
+  </section>
+
+  <section class="card" id="sec-dragdrop">
+    <h2>Drag &amp; drop <span class="tag">mouse actions</span></h2>
+    <div id="draggable" data-testid="draggable" draggable="true">Drag me</div>
+    <div id="dropzone" data-testid="dropzone">Drop here</div>
+  </section>
+
+  <section class="card" id="sec-misc">
+    <h2>Slider, tooltip &amp; hidden element <span class="tag">misc</span></h2>
+    <div class="row">
+      <div class="field">
+        <label for="range-slider">Range slider <span class="id">#range-slider</span></label>
+        <input type="range" id="range-slider" name="slider" data-testid="range-slider" min="0" max="100" value="30" oninput="document.getElementById('range-value').textContent = this.value">
+        <span class="note">Value: <span id="range-value">30</span></span>
+      </div>
+      <div class="field">
+        <label>Tooltip on hover</label>
+        <div id="tooltip-wrap" data-testid="tooltip-wrap">
+          <button class="secondary" id="tooltip-trigger" data-testid="tooltip-trigger">Hover me</button>
+          <span id="tooltip-text" data-testid="tooltip-text">I'm a tooltip</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Hidden element</label>
+        <button id="btn-show-hidden" class="secondary" data-testid="btn-show-hidden" onclick="document.getElementById('hidden-element').style.display='block'; logAction('hidden element revealed')">Reveal hidden element</button>
+        <div id="hidden-element" data-testid="hidden-element" style="display:none; margin-top:6px; padding:6px; background:var(--accent-soft); border-radius:6px;">I was hidden via CSS display:none.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-autocomplete">
+    <h2>Autocomplete input <span class="tag">type-ahead</span></h2>
+    <div class="field" style="max-width:320px;">
+      <label for="autocomplete-input">Search a city <span class="id">#autocomplete-input</span></label>
+      <input type="text" id="autocomplete-input" name="city" data-testid="autocomplete-input" placeholder="Start typing… e.g. 'Lo'" autocomplete="off" oninput="filterSuggestions(this.value)">
+      <div class="suggestions" id="autocomplete-suggestions" data-testid="autocomplete-suggestions"></div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-shadow">
+    <h2>Shadow DOM element <span class="tag">advanced locators</span></h2>
+    <p class="desc">A web component with a closed-off shadow tree. Selenium needs <code>expand_root_element</code>/JS execution to pierce it; Playwright pierces shadow roots automatically with normal locators.</p>
+    <shadow-widget id="shadow-host" data-testid="shadow-host"></shadow-widget>
+  </section>
+
+  <section class="card" id="sec-links">
+    <h2>Links &amp; new tab <span class="tag">navigation</span></h2>
+    <div class="chip-row">
+      <a href="#sec-text" id="link-internal" data-testid="link-internal">Jump to top section (internal link)</a>
+      <a href="https://example.com" target="_blank" id="link-new-tab" data-testid="link-new-tab" rel="noopener">Open example.com in a new tab</a>
+    </div>
+  </section>
+
+  <section class="card" id="sec-submit">
+    <h2>Submit &amp; output <span class="tag">assertions</span></h2>
+    <p class="desc">Collects every field's current value into JSON — useful for asserting your script actually set the values you expect.</p>
+    <div class="chip-row">
+      <button id="btn-submit" data-testid="btn-submit" onclick="collectForm()">Collect form values</button>
+      <button id="btn-reset" class="secondary" data-testid="btn-reset" onclick="document.getElementById('form-output').textContent=''; logAction('output cleared')">Clear output</button>
+    </div>
+    <pre id="form-output" data-testid="form-output" style="margin-top:14px;"></pre>
+  </section>
+
+  <section class="card" id="sec-log">
+    <h2>Action log <span class="tag">live</span></h2>
+    <p class="desc">Every click/change handled by JS on this page is timestamped here — handy for confirming your script's actions actually registered.</p>
+    <div id="action-log" data-testid="action-log"></div>
+  </section>
+
+</main>
+
+<div id="toast" data-testid="toast"></div>
+
+<script>
+  // ---------- shared logger ----------
+  function logAction(msg){
+    const log = document.getElementById('action-log');
+    const time = new Date().toLocaleTimeString();
+    log.textContent += '[' + time + '] ' + msg + '\n';
+    log.scrollTop = log.scrollHeight;
+  }
+
+  // log every native click/change across the page generically
+  document.addEventListener('click', function(e){
+    const t = e.target.closest('button, a, input[type=checkbox], input[type=radio]');
+    if (t && t.id && !['btn-alert','btn-confirm','btn-prompt'].includes(t.id)) {
+      // avoid double logging for elements with their own explicit logAction calls in onclick
+    }
+  }, true);
+
+  // ---------- custom dropdown ----------
+  function toggleCustomDropdown(){
+    document.getElementById('custom-dropdown-menu').classList.toggle('show');
+  }
+  function pickCustom(label){
+    document.getElementById('custom-dropdown-toggle').textContent = label + ' ▾';
+    document.getElementById('custom-dropdown-menu').classList.remove('show');
+    logAction('custom dropdown selected: ' + label);
+  }
+
+  // ---------- table ----------
+  function deleteRow(id){
+    const row = document.getElementById(id);
+    if (row) { row.remove(); logAction('deleted ' + id); }
+  }
+
+  // ---------- dynamic / waits ----------
+  function loadDelayed(){
+    document.getElementById('delayed-spinner').style.display = 'block';
+    document.getElementById('delayed-element').style.display = 'none';
+    logAction('loadDelayed: started, will resolve in 2s');
+    setTimeout(function(){
+      document.getElementById('delayed-spinner').style.display = 'none';
+      document.getElementById('delayed-element').style.display = 'block';
+      logAction('loadDelayed: element rendered');
+    }, 2000);
+  }
+  function vanishElement(){
+    document.getElementById('vanishing-element').style.display = 'none';
+    logAction('vanishing-element hidden');
+  }
+  let counter = 0;
+  function incrementCounter(){
+    counter++;
+    document.getElementById('counter-value').textContent = counter;
+    logAction('counter incremented to ' + counter);
+  }
+
+  // ---------- tabs ----------
+  function selectTab(panelId){
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(panelId).classList.add('active');
+    document.querySelector('[data-tab="' + panelId + '"]').classList.add('active');
+    logAction('tab switched: ' + panelId);
+  }
+
+  // ---------- drag & drop ----------
+  const dragEl = document.getElementById('draggable');
+  const dropEl = document.getElementById('dropzone');
+  dragEl.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', 'dragged'));
+  dropEl.addEventListener('dragover', e => { e.preventDefault(); dropEl.classList.add('over'); });
+  dropEl.addEventListener('dragleave', () => dropEl.classList.remove('over'));
+  dropEl.addEventListener('drop', e => {
+    e.preventDefault();
+    dropEl.classList.remove('over');
+    dropEl.textContent = 'Dropped ✅';
+    logAction('drag and drop completed');
+  });
+
+  // ---------- autocomplete ----------
+  const cities = ['London','Los Angeles','Lagos','Lisbon','Lucknow','Mumbai','Madrid','Manila','Berlin','Boston'];
+  function filterSuggestions(value){
+    const box = document.getElementById('autocomplete-suggestions');
+    box.innerHTML = '';
+    if (!value){ box.classList.remove('show'); return; }
+    const matches = cities.filter(c => c.toLowerCase().startsWith(value.toLowerCase()));
+    if (matches.length === 0){ box.classList.remove('show'); return; }
+    matches.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'suggestion-item';
+      div.setAttribute('data-testid', 'suggestion-' + c.toLowerCase().replace(/\s+/g,'-'));
+      div.textContent = c;
+      div.onclick = () => {
+        document.getElementById('autocomplete-input').value = c;
+        box.classList.remove('show');
+        logAction('autocomplete selected: ' + c);
+      };
+      box.appendChild(div);
+    });
+    box.classList.add('show');
+  }
+
+  // ---------- shadow DOM widget ----------
+  class ShadowWidget extends HTMLElement{
+    connectedCallback(){
+      const shadow = this.attachShadow({mode:'open'});
+      shadow.innerHTML = `
+        <style>
+          .box{ font-family:sans-serif; padding:12px; border:1px dashed #b6bbc2; border-radius:8px; }
+          button{ font-family:sans-serif; padding:7px 12px; border-radius:6px; border:1px solid #1b1f23; background:#1b1f23; color:#fff; cursor:pointer; }
+          p{ font-size:.82rem; margin:8px 0 0; }
+        </style>
+        <div class="box">
+          <button id="shadow-btn">Click button inside shadow DOM</button>
+          <p id="shadow-result"></p>
+        </div>`;
+      shadow.getElementById('shadow-btn').addEventListener('click', () => {
+        shadow.getElementById('shadow-result').textContent = 'Shadow button clicked ✅';
+        logAction('shadow DOM button clicked');
+      });
+    }
+  }
+  customElements.define('shadow-widget', ShadowWidget);
+
+  // ---------- collect form ----------
+  function collectForm(){
+    const data = {
+      username: document.getElementById('input-username').value,
+      email: document.getElementById('input-email').value,
+      number: document.getElementById('input-number').value,
+      tel: document.getElementById('input-tel').value,
+      url: document.getElementById('input-url').value,
+      search: document.getElementById('input-search').value,
+      bio: document.getElementById('input-textarea').value,
+      country: document.getElementById('select-country').value,
+      fruits: Array.from(document.getElementById('select-fruits').selectedOptions).map(o => o.value),
+      agree: document.getElementById('checkbox-agree').checked,
+      newsletter: document.getElementById('checkbox-newsletter').checked,
+      gender: (document.querySelector('input[name=gender]:checked') || {}).value || null,
+      dob: document.getElementById('date-dob').value,
+      time: document.getElementById('date-time').value,
+      appointment: document.getElementById('date-datetime').value,
+      slider: document.getElementById('range-slider').value,
+      city: document.getElementById('autocomplete-input').value
+    };
+    document.getElementById('form-output').textContent = JSON.stringify(data, null, 2);
+    showToast('Form values collected');
+    logAction('form collected');
+  }
+
+  // ---------- toast ----------
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  logAction('page loaded — ready for automation');
+</script>
+
+</body>
+</html>
